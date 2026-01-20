@@ -1,0 +1,46 @@
+digraph G {
+Transaction -> TransactionOutput;
+Transaction -> TransactionInput;
+Transaction -> Txid;
+
+TransactionOutput -> ScriptPubkey;
+
+ChainParameters -> ChainType [style=dashed];
+
+ContextOptions -> ChainParameters;
+ContextOptions -> Notifications;
+ContextOptions -> Validation;
+
+Context -> ContextOptions [style=dashed];
+
+BlockTreeEntry -> BlockTreeEntry [color=red];
+BlockTreeEntry -> BlockHash;
+
+ChainstateManagerOptions -> Context [style=dashed];
+
+ChainstateManager -> ChainstateManagerOptions [style=dashed];
+
+ChainstateManager -> Block [color=red];
+ChainstateManager -> BlockSpentOutputs [color=red];
+
+ChainstateManager -> Chain;
+ChainstateManager -> BlockTreeEntry;
+
+Block -> Transaction;
+Block -> BlockHash;
+
+BlockValidationState -> ValidationMode;
+BlockValidationState -> BlockValidationResult;
+
+Chain -> BlockTreeEntry;
+
+BlockSpentOutputs -> TransactionSpentOutputs;
+
+TransactionSpentOutputs -> Coin;
+
+TransactionInput -> TransactionOutPoint;
+
+TransactionOutPoint -> Txid;
+
+Coin -> TransactionOutput;
+}
