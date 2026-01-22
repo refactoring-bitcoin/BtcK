@@ -4,6 +4,8 @@
 
 #include <streams.h>
 
+#include <ranges>
+
 namespace btck {
 
 struct Transaction::Implementation {
@@ -19,5 +21,16 @@ auto parse_transaction(std::span<std::byte const> raw)
 Transaction::Transaction(std::span<std::byte const> raw)
   : pimpl{std::make_shared<Implementation>(parse_transaction(raw))}
 {}
+
+auto convert(CTxOut) -> TransactionOutput
+{
+  std::cout << "convert\n";
+  return {};
+}
+
+auto Transaction::outputs() const -> outputs_type
+{
+  return pimpl->tx.vout | std::views::transform(convert);
+}
 
 }  // namespace btck

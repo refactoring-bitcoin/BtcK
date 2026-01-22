@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <ranges>
 #include <span>
 
 namespace btck {
@@ -29,6 +30,7 @@ struct ScriptPubkey {
 };
 
 struct TransactionOutput {
+  TransactionOutput() = default;
   TransactionOutput(ScriptPubkey script_pubkey, int64_t amount);
 
   ScriptPubkey script_pubkey() const;
@@ -38,11 +40,15 @@ struct TransactionOutput {
 class Transaction
 {
 public:
+  using outputs_type = std::ranges::transform_view<
+    std::ranges::ref_view<std::vector<CTxOut> const>,
+    btck::TransactionOutput (*)(CTxOut)>;
+
   Transaction(std::span<std::byte const> raw);
 
   Txid id() const;
   Range<TransactionInput> inputs() const;
-  Range<TransactionOutput> outputs() const;
+  outputs_type outputs() const;
 
   int to_bytes(WriteBytes writer) const;
 
