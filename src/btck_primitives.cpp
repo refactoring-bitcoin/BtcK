@@ -22,14 +22,13 @@ Transaction::Transaction(std::span<std::byte const> raw)
   : pimpl{std::make_shared<Implementation>(parse_transaction(raw))}
 {}
 
-auto convert(CTxOut) -> TransactionOutput
-{
-  std::cout << "convert\n";
-  return {};
-}
-
 auto Transaction::outputs() const -> outputs_type
 {
+  constexpr auto convert = [](CTxOut) -> TransactionOutput {
+    std::cout << "convert\n";
+    return {};
+  };
+
   return pimpl->tx.vout | std::views::transform(convert);
 }
 
