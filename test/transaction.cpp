@@ -28,4 +28,6 @@ int main()
   auto const tx = btck::Transaction{as_bytes(std::span{data})};
 
   std::cout << tx.outputs().size() << '\n';
+
+  tx.outputs().front();
 }

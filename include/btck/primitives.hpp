@@ -1,5 +1,6 @@
 #pragma once
 
+#include <beman/any_view/any_view.hpp>
 #include <functional>
 #include <ranges>
 #include <span>
@@ -40,9 +41,11 @@ struct TransactionOutput {
 class Transaction
 {
 public:
-  using outputs_type = std::ranges::transform_view<
-    std::ranges::ref_view<std::vector<CTxOut> const>,
-    btck::TransactionOutput (*)(CTxOut)>;
+  using outputs_type = beman::any_view::any_view<
+    btck::TransactionOutput,
+    beman::any_view::any_view_options::random_access |
+      beman::any_view::any_view_options::sized,
+    btck::TransactionOutput>;
 
   Transaction(std::span<std::byte const> raw);
 
