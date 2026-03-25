@@ -24,7 +24,7 @@ Transaction::Transaction(std::span<std::byte const> raw)
 
 auto Transaction::outputs() const -> outputs_type
 {
-  constexpr auto convert = [](CTxOut) -> TransactionOutput {
+  constexpr auto convert = [](CTxOut) -> TxOut {
     std::cout << "convert\n";
     return {};
   };

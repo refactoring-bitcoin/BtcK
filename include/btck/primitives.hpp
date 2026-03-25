@@ -2,55 +2,51 @@
 
 #include <beman/any_view/any_view.hpp>
 #include <functional>
-#include <ranges>
 #include <span>
 
 namespace btck {
 
 using WriteBytes = std::function<int(std::span<std::byte const>)>;
 
-template <class T> struct Range {};
-
 struct Txid : std::array<std::byte, 32> {};
 
 struct BlockHash : std::array<std::byte, 32> {};
 
-struct TransactionOutPoint {
+struct OutPoint {
+  Txid hash() const;
   uint32_t index() const;
-  Txid txid() const;
 };
 
-struct TransactionInput {
-  TransactionOutPoint out_point() const;
+struct TxIn {
+  OutPoint prevout() const;
 };
 
-struct ScriptPubkey {
-  ScriptPubkey(std::span<std::byte const> raw);
+struct TxOut {
+  TxOut() = default;
+  TxOut(int64_t amount, std::span<std::byte const> script);
 
-  int to_bytes(WriteBytes writer) const;
-};
-
-struct TransactionOutput {
-  TransactionOutput() = default;
-  TransactionOutput(ScriptPubkey script_pubkey, int64_t amount);
-
-  ScriptPubkey script_pubkey() const;
   int64_t amount() const;
+  std::span<std::byte const> script() const;
 };
 
 class Transaction
 {
 public:
-  using outputs_type = beman::any_view::any_view<
-    btck::TransactionOutput,
+  using inputs_type = beman::any_view::any_view<
+    btck::TxIn,
     beman::any_view::any_view_options::random_access |
       beman::any_view::any_view_options::sized,
-    btck::TransactionOutput>;
+    btck::TxIn>;
+  using outputs_type = beman::any_view::any_view<
+    btck::TxOut,
+    beman::any_view::any_view_options::random_access |
+      beman::any_view::any_view_options::sized,
+    btck::TxOut>;
 
   Transaction(std::span<std::byte const> raw);
 
-  Txid id() const;
-  Range<TransactionInput> inputs() const;
+  Txid hash() const;
+  inputs_type inputs() const;
   outputs_type outputs() const;
 
   int to_bytes(WriteBytes writer) const;
@@ -61,10 +57,16 @@ private:
 };
 
 struct Block {
+  using transactions_type = beman::any_view::any_view<
+    btck::Transaction,
+    beman::any_view::any_view_options::random_access |
+      beman::any_view::any_view_options::sized,
+    btck::Transaction>;
+
   Block(std::span<std::byte const> raw);
 
   BlockHash hash() const;
-  Range<Transaction> transactions() const;
+  transactions_type transactions() const;
 
   int to_bytes(WriteBytes writer) const;
 };
